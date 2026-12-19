@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Stress & Strain Rosette Analyzer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>2D Stress &amp; Strain Rosette Analyzer</h1>
+      <p class="subtitle">Sign convention: tensile (+), compressive (-), CCW angle θ, Engineering Shear Strain γ</p>
+    </div>
+    <div class="preset-bar">
+      <label for="preset-select">Validation Preset</label>
+      <select id="preset-select">
+        <option value="">-- Custom Inputs --</option>
+        <option value="Stress_Case_1">Stress Case 1 (General biaxial + shear)</option>
+        <option value="Stress_Case_2">Stress Case 2 (Pure shear / rotation)</option>
+        <option value="Rectangle_Rosette">Rectangular Rosette (0°, 45°, 90°)</option>
+        <option value="Delta_Rosette">Delta Rosette (0°, 60°, 120°)</option>
+      </select>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="stress">1. 2D Stress Analysis</button>
+    <button class="tab" data-tab="rosette">2. Strain Rosettes</button>
+    <button class="tab" data-tab="validation">3. Validation Table</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: 2D STRESS -->
+    <section id="tab-stress" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Stress Inputs</h2>
+          <div class="form-grid">
+            <label>
+                <span>σ<sub>x</sub> (MPa)</span>
+                <input id="sigma-x" type="number" step="any" value="80" />
+            </label>
+            <label>
+                <span>σ<sub>y</sub> (MPa)</span>
+                 <input id="sigma-y" type="number" step="any" value="-40" />
+            </label>
+            <label>
+                <span>τ<sub>xy</sub> (MPa)</span>
+                <input id="tau-xy" type="number" step="any" value="30" />
+            </label>
+            <label>Plane angle θ (deg, CCW)
+                 <input id="theta-deg" type="number" step="any" value="25" />
+            </label>
+          </div>
+          <label class="slider-row">
+            <span>Quick angle scrub (θ): <strong id="theta-readout">25°</strong></span>
+            <input id="theta-slider" type="range" min="-90" max="90" step="1" value="25" />
+          </label>
+
+          <h3>Calculated Outputs</h3>
+          <dl id="stress-outputs" class="kv-list"></dl>
+        </div>
+
+        <div class="card">
+          <h2>Interactive Graphics</h2>
+          <div class="charts-stack">
+            <div>
+              <h3>Mohr's Circle (σ vs. τ)</h3>
+              <svg id="mohr-svg" viewBox="0 0 520 340" aria-label="Mohr's Circle"></svg>
+            </div>
+            <div>
+              <h3>Rotated Stress Element (θ)</h3>
+              <svg id="element-svg" viewBox="0 0 520 260" aria-label="Rotated Stress Element"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STRAIN ROSETTES -->
+    <section id="tab-rosette" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Rosette Inputs</h2>
+          <div class="form-grid">
+            <label>Rosette Type
+              <select id="rosette-type">
+                <option value="rectangular">Rectangular (0°, 45°, 90°)</option>
+                <option value="delta">Delta (0°, 60°, 120°)</option>
+              </select>
+            </label>
+            <label>Young's Modulus E (GPa)
+              <input id="e-gpa" type="number" step="any" value="200" />
+            </label>
+            <label>Poisson's Ratio ν
+              <input id="nu" type="number" step="any" min="0" max="0.49" value="0.3" />
+            </label>
+            <label id="eps-a-label">
+            <span id="eps-a-text">ε<sub>a</sub> (0°, με)</span>
+            <input id="eps-a" type="number" step="any" value="400" />
+            </label>
+            <label id="eps-b-label">
+            <span id="eps-b-text">ε<sub>b</sub> (45°, με)</span>
+            <input id="eps-b" type="number" step="any" value="250" />
+            </label>
+            <label id="eps-c-label">
+            <span id="eps-c-text">ε<sub>c</sub> (90°, με)</span>
+            <input id="eps-c" type="number" step="any" value="-150" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Strain &amp; Plane-Stress Outputs</h2>
+          <dl id="rosette-outputs" class="kv-list"></dl>
+          <button id="send-to-mohr" type="button" class="btn">Plot Principal Stresses on Mohr's Circle</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VALIDATION -->
+    <section id="tab-validation" class="panel">
+      <div class="card">
+        <h2>Validation Scenarios (Hand-Calc Reference)</h2>
+        <p class="subtitle">Click any row to load its inputs into the calculator.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Case</th>
+                <th>Inputs</th>
+                <th>Key Expected Output</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="validation-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
